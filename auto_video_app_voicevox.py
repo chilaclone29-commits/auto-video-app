@@ -1,63 +1,46 @@
-import tkinter as tk
-from tkinter import filedialog, messagebox
-import cv2
+import logging
 import random
 
-class AutoVideoApp:
-    def __init__(self, master):
-        self.master = master
-        self.master.title("Auto Video App with VoiceVox Effects")
-        
-        self.label = tk.Label(master, text="No video selected")
-        self.label.pack(pady=10)
+class LogManager:
+    def __init__(self):
+        logging.basicConfig(level=logging.INFO)
+        self.logger = logging.getLogger(__name__)
 
-        self.load_button = tk.Button(master, text="Load Video", command=self.load_video)
-        self.load_button.pack(pady=10)
+    def log_info(self, message):
+        self.logger.info(message)
 
-        self.apply_effects_button = tk.Button(master, text="Apply Random Effects", command=self.apply_random_effects)
-        self.apply_effects_button.pack(pady=10)
+    def log_error(self, message):
+        self.logger.error(message)
 
-        self.video_path = None
+class CharacterSettings:
+    def __init__(self, name, voice_type, speed):
+        self.name = name
+        self.voice_type = voice_type
+        self.speed = speed
 
-    def load_video(self):
-        self.video_path = filedialog.askopenfilename(filetypes=[("Video Files", "*.mp4;*.avi;*.mov")])
-        if self.video_path:
-            self.label.config(text=f"Loaded Video: {self.video_path}")
+    def display_settings(self):
+        return f"Character: {self.name}, Voice Type: {self.voice_type}, Speed: {self.speed}"
 
-    def apply_random_effects(self):
-        if not self.video_path:
-            messagebox.showerror("Error", "Please load a video first.")
-            return
+class VideoRenderer:
+    def __init__(self):
+        self.effects = ['fade', 'zoom', 'slide', 'rotate']
 
-        effects = ["brightness", "contrast", "blur", "sharpen"]
-        selected_effect = random.choice(effects)
-        
-        cap = cv2.VideoCapture(self.video_path)
-        fourcc = cv2.VideoWriter_fourcc(*'XVID')
-        out = cv2.VideoWriter('output_video.avi', fourcc, 20.0, (640, 480))
+    def render_video(self, effect):
+        if effect not in self.effects:
+            raise ValueError(f"Effect '{effect}' not supported.")
+        return f"Rendering video with {effect} effect."
 
-        while cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                break
-            
-            if selected_effect == "brightness":
-                frame = cv2.convertScaleAbs(frame, alpha=1.2, beta=30)
-            elif selected_effect == "contrast":
-                frame = cv2.convertScaleAbs(frame, alpha=2, beta=0)
-            elif selected_effect == "blur":
-                frame = cv2.GaussianBlur(frame, (15, 15), 0)
-            elif selected_effect == "sharpen":
-                kernel = np.array([[0, -1, 0], [-1, 5,-1], [0, -1, 0]])
-                frame = cv2.filter2D(frame, -1, kernel)
+    def random_effect(self):
+        return random.choice(self.effects)
 
-            out.write(frame)
+# Example usage
+if __name__ == '__main__':
+    log_manager = LogManager()
+    log_manager.log_info('Application started.')
 
-        cap.release()
-        out.release()
-        messagebox.showinfo("Success", f"Applied {selected_effect} effect. Output saved as output_video.avi")
+    character = CharacterSettings('VoiceVox', 'female', 1.0)
+    log_manager.log_info(character.display_settings())
 
-if __name__ == "__main__":
-    root = tk.Tk()
-    app = AutoVideoApp(root)
-    root.mainloop()
+    renderer = VideoRenderer()
+    effect = renderer.random_effect()
+    log_manager.log_info(renderer.render_video(effect))
